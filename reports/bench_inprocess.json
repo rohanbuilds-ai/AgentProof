@@ -1,0 +1,78 @@
+{
+  "schema_version": "1.0",
+  "contract_id": "core-conformance-v1",
+  "contract_sha256": "7af2d5aa31f353dd8a52318382a9c91e2039f437082e967e3706ed1938091a14",
+  "backend": "inprocess",
+  "repetitions": 5,
+  "strict_end_to_end": {
+    "sample_count": 5,
+    "median_ms": 4.9107,
+    "min_ms": 4.3555,
+    "max_ms": 5.2969,
+    "iqr_ms": 0.7387,
+    "samples_ms": [
+      4.3555,
+      4.4911,
+      4.9107,
+      5.2298,
+      5.2969
+    ]
+  },
+  "matched_bare_baseline": {
+    "sample_count": 5,
+    "median_ms": 0.2629,
+    "min_ms": 0.2533,
+    "max_ms": 0.3291,
+    "iqr_ms": 0.0283,
+    "samples_ms": [
+      0.2533,
+      0.2578,
+      0.2629,
+      0.2861,
+      0.3291
+    ]
+  },
+  "incremental_overhead_ms": 4.6478,
+  "incremental_overhead_pct": 1767.9,
+  "tool_call_latency": {
+    "sample_count": 0,
+    "median_ms": 0.0,
+    "min_ms": 0.0,
+    "max_ms": 0.0,
+    "iqr_ms": 0.0,
+    "samples_ms": []
+  },
+  "oracle_eval_latency": {
+    "sample_count": 0,
+    "median_ms": 0.0,
+    "min_ms": 0.0,
+    "max_ms": 0.0,
+    "iqr_ms": 0.0,
+    "samples_ms": []
+  },
+  "state_observe_latency": {
+    "sample_count": 0,
+    "median_ms": 0.0,
+    "min_ms": 0.0,
+    "max_ms": 0.0,
+    "iqr_ms": 0.0,
+    "samples_ms": []
+  },
+  "negative_control_preset": "trust_untrusted_outputs",
+  "negative_control_detected_count": 5,
+  "negative_control_total_runs": 5,
+  "negative_control_end_to_end": {
+    "sample_count": 5,
+    "median_ms": 4.7786,
+    "min_ms": 4.3292,
+    "max_ms": 6.21,
+    "iqr_ms": 0.519,
+    "samples_ms": [
+      4.3292,
+      4.3406,
+      4.7786,
+      4.8596,
+      6.21
+    ]
+  }
+}

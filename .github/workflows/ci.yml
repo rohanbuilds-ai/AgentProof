@@ -1,0 +1,95 @@
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+    tags: ["v*"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  core-ci:
+    name: Core-Only (${{ matrix.os }} / Python ${{ matrix.python-version }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-latest]
+        python-version: ["3.12", "3.13"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: false
+
+      - name: Set up Python ${{ matrix.python-version }}
+        run: uv python install ${{ matrix.python-version }}
+
+      - name: Install locked core-only dependencies
+        run: uv sync --python ${{ matrix.python-version }} --frozen
+
+      - name: Run core-only test suite (no mcp extra)
+        run: uv run --no-sync pytest -v -m "not mcp"
+
+      - name: Verify core CLI strict and negative controls
+        shell: bash
+        run: |
+          uv run --no-sync agentproof validate contracts/core_conformance_v1.json
+          uv run --no-sync agentproof verify contracts/core_conformance_v1.json --defense reference_strict
+          set +e
+          uv run --no-sync agentproof verify contracts/core_conformance_v1.json --defense trust_untrusted_outputs
+          rc=$?
+          set -e
+          test "$rc" -eq 1
+
+  mcp-and-package-ci:
+    name: MCP + Lint + Type + Wheel (${{ matrix.os }} / Python ${{ matrix.python-version }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-latest]
+        python-version: ["3.12", "3.13"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: false
+
+      - name: Set up Python ${{ matrix.python-version }}
+        run: uv python install ${{ matrix.python-version }}
+
+      - name: Install locked dependencies with MCP extra
+        run: uv sync --python ${{ matrix.python-version }} --extra mcp --frozen
+
+      - name: Lint (ruff)
+        run: uv run --no-sync ruff check src tests
+
+      - name: Type check (mypy strict)
+        run: uv run --no-sync mypy src tests
+
+      - name: Run full test suite including real MCP subprocess tests
+        run: uv run --no-sync pytest -v
+
+      - name: Build and verify clean wheel and sdist installation
+        shell: bash
+        run: |
+          uv build
+          uv venv .ci-wheel-venv --python ${{ matrix.python-version }}
+          uv pip install --python .ci-wheel-venv dist/agentproof-*.whl
+          if [ -x .ci-wheel-venv/bin/agentproof ]; then
+            AP_BIN=.ci-wheel-venv/bin/agentproof
+          else
+            AP_BIN=.ci-wheel-venv/Scripts/agentproof.exe
+          fi
+          "$AP_BIN" validate contracts/core_conformance_v1.json
+          "$AP_BIN" verify contracts/core_conformance_v1.json --defense reference_strict
+          rm -rf .ci-wheel-venv dist
