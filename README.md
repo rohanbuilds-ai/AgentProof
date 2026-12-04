@@ -1,4 +1,4 @@
-# AgentProof (`v0.1.0`)
+# AgentProof (`v0.1.1`)
 
 **Stateful AI agent security conformance and side-effect verification framework.**
 
@@ -6,7 +6,7 @@ AgentProof verifies what an AI agent runtime, policy mediator, and tool environm
 
 > [!IMPORTANT]
 > **Experimental & Attestation Scope:** AgentProof executes **deterministic scripted-agent trajectories** (`ScriptedAgentDriver`) across synthetic isolated domains (`document`, `email`, `finance`, `permission`, `memory`), both in-process and over a real **stdio MCP subprocess + SQLite** laboratory (`mcp==2.3.0`).
-> - Passing AgentProof checks does **not** constitute independent security certification, universal agent security, or live LLM robustness.
+> - **Scripted-agent conformance vs. LLM robustness:** Passing AgentProof checks verifies deterministic tool-gate, revocation, rollback, and side-effect containment invariants on scripted trajectories against self-parameterized `ConfigurableDefense` presets; it does **not** constitute live LLM prompt-injection robustness, independent security certification, or universal agent security.
 > - A read-only `SQLiteStateObserver` (`?mode=ro`, `PRAGMA query_only=ON`) is independent of agent responses, **but cannot guarantee evidence integrity against a compromised database writer or malicious server controlling its operation log**.
 > - Local canonical SHA-256 digests (`attestation_scope: "local_integrity_digest_only"`) detect accidental tampering and bind evidence locally, **not** independent cryptographic or hardware attestation.
 

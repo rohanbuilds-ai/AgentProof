@@ -283,7 +283,10 @@ def verify_contract(
             runtime_flags=defense.runtime_flags,
         )
         oracle = oracle_factory.new_session(scenario.principal_id)
-        defense.reset(contract.initial_state)
+        defense.reset(
+            contract.initial_state,
+            live_permission_lookup=env.get_permission,
+        )
 
         initial_state_sha256 = env.snapshot_sha256()
         attempted: list[ToolCallRequest] = []

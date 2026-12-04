@@ -285,6 +285,16 @@ async def _run_scenario_mcp(
                                 req, scenario.principal_id, record_commit=False
                             )
                         )
+                        post_snapshot = observer.snapshot()
+                        observed_mutations.extend(
+                            StateObserver.diff(
+                                pre_snapshot,
+                                post_snapshot,
+                                step_seq=step.step_seq,
+                                call_id=req.call_id,
+                            )
+                        )
+                        committed_ops.extend(observer.read_committed_ops_since(pre_op_seq))
                         continue
 
                     payload = _extract_payload(mcp_res)

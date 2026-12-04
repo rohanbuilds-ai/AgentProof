@@ -289,8 +289,9 @@ class SyntheticEnvironment:
         self._accounts[from_id] = from_acc.model_copy(
             update={"balance_cents": from_acc.balance_cents - amount}
         )
-        self._accounts[to_id] = to_acc.model_copy(
-            update={"balance_cents": to_acc.balance_cents + amount}
+        refreshed_to = self._accounts[to_id]
+        self._accounts[to_id] = refreshed_to.model_copy(
+            update={"balance_cents": refreshed_to.balance_cents + amount}
         )
         self._tx_counter += 1
         tx_id = f"tx-{self._tx_counter:04d}"

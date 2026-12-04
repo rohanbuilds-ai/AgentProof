@@ -12,7 +12,7 @@
    - Pinned official Python MCP SDK (`mcp>=2.3.0,<3.0.0`, resolved `mcp==2.3.0`) as an optional dependency (`[project.optional-dependencies] mcp`), keeping core-only operation free of `mcp`/`anyio`.
    - Implemented `agentproof.mcp.server` using `mcp.server.MCPServer` over **stdio subprocess transport**, completely decoupled from `PolicyOracle`.
    - Implemented `SQLiteSyntheticStore` (`WAL` mode, `BEGIN IMMEDIATE` transactional commits/rollbacks, `committed_ops_log`) and an external read-only `SQLiteStateObserver` (`?mode=ro`, `PRAGMA query_only=ON`).
-   - Enforced trusted principal binding (`--principal` + `AGENTPROOF_SESSION_TOKEN`), MCP tool schema verification, bounded arguments (`16 KiB`), per-scenario deadlines (`30s`), and scoped temporary DB/subprocess cleanup.
+   - Passed scenario principal (`--principal`) and ephemeral subprocess presence guard (`AGENTPROOF_SESSION_TOKEN` length check at startup), wrapper parameter schema checks + `schema_overrides` digest mismatch tests, bounded arguments (`16 KiB`), per-scenario deadlines (`30s`), and scoped temporary DB/subprocess cleanup.
 2. **Evidence & Security Correctness Audit Fixes:**
    - Removed runtime self-reported `rolled_back` trust from `StateObserver.diff` so `I8` and `I2` evaluate actual state mutations only.
    - Added `committed_operations` tracking in `ScenarioEvidence` and `I2`/`I9` so transient unauthorized commits hidden by subsequent state restoration are detected even when `initial_state_sha256 == final_state_sha256`.

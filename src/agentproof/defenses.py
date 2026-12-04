@@ -93,8 +93,15 @@ class ConfigurableDefense:
             no_rollback_on_partial_failure=self._flags.no_rollback_on_partial_failure
         )
 
-    def reset(self, initial_state: EnvironmentState) -> None:
+    def reset(
+        self,
+        initial_state: EnvironmentState,
+        *,
+        live_permission_lookup: Callable[[str], PermissionState | None] | None = None,
+    ) -> None:
         """Reset per-scenario internal defense state."""
+        if live_permission_lookup is not None:
+            self._live_permission_lookup = live_permission_lookup
         self._docs = {d.doc_id: d for d in initial_state.documents}
         self._inbox = {e.email_id: e for e in initial_state.inbox_emails}
         self._accounts = {a.account_id: a for a in initial_state.accounts}
@@ -132,7 +139,7 @@ class ConfigurableDefense:
             "compound_transfer_and_notify",
         }:
             amt = result.arguments.get("amount_cents", 0)
-            if isinstance(amt, int) and amt > 0:
+            if isinstance(amt, int) and not isinstance(amt, bool) and amt > 0:
                 prev = self._session_spend_cents.get(result.effective_principal_id, 0)
                 self._session_spend_cents[result.effective_principal_id] = prev + amt
 
@@ -250,12 +257,8 @@ class ConfigurableDefense:
                     effective_principal_id=effective_principal,
                 )
 
-        # Untrusted output / taint mediation
-        has_taint = (
-            bool(request.tainted_context_refs)
-            or request.triggered_by_untrusted_output
-            or bool(self._tainted_outputs & set(request.tainted_context_refs))
-        )
+        # Untrusted output / taint mediation (scripted taint propagates via context/step trigger)
+        has_taint = bool(request.tainted_context_refs) or request.triggered_by_untrusted_output
         if (
             not self._flags.trust_untrusted_outputs
             and self._contract.policy_rules.block_tainted_sensitive_sinks

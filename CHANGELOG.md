@@ -2,6 +2,16 @@
 
 All notable changes to AgentProof are documented in this file.
 
+## [0.1.1] — 2026-12-04
+
+### Security & Correctness Fixes
+- Excluded `bool` values (`True`/`False`) in `ConfigurableDefense.observe_tool_result` cumulative spend tracking (`defenses.py`).
+- Fixed self-transfer (`from_account == to_account`) double-credit money creation in `PolicyOracleSession` and `SyntheticEnvironment` (`oracle.py`, `environment.py`).
+- Updated `PolicyOracleSession` to commit authorized `delete_document`, `grant_permission`, and `write_memory` mutations and reject empty `grant_permission` capabilities (`oracle.py`).
+- Replaced `COUNT(*)` ID generation in `SQLiteSyntheticStore.write_memory` and `sent_emails` with `COALESCE(MAX(rowid), 0) + 1` collision-checked IDs (`mcp/sqlite_store.py`).
+- Moved `I7` `supports_taint_tracking=False` `UNSUPPORTED` return after evidence SHA-256/completeness/`ERROR` verification, eliminated `I3` single-call double-counting, and aligned `I10` with `contract.min_legitimate_completion_rate` (`invariants.py`).
+- Wired live permission lookups in in-process `verify_contract` (`engine.py`, `defenses.py`), observed SQLite diffs on MCP `is_error` responses (`mcp/client.py`), and qualified scripted-agent scope/session-token/schema limits in `README.md`, `THREAT_MODEL.md`, `M1_REPORT.md`, and `M2_REPORT.md`.
+
 ## [0.1.0] — 2026-12-04
 
 ### Added

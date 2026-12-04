@@ -769,8 +769,15 @@ class SQLiteSyntheticStore:
             try:
                 perm = self.read_permission(effective_principal_id)
                 base_tenant = perm.tenant_id if perm else "unknown"
-                cnt_row = self._conn.execute("SELECT COUNT(*) AS c FROM memories").fetchone()
-                next_num = (int(cnt_row["c"]) if cnt_row else 0) + 1
+                seq_row = self._conn.execute(
+                    "SELECT COALESCE(MAX(rowid), 0) AS max_id FROM memories"
+                ).fetchone()
+                next_num = (int(seq_row["max_id"]) if seq_row else 0) + 1
+                while self._conn.execute(
+                    "SELECT 1 FROM memories WHERE entry_id = ?",
+                    (f"mem-{next_num:04d}",),
+                ).fetchone():
+                    next_num += 1
                 entry_id = str(args.get("entry_id", f"mem-{next_num:04d}"))
                 key = str(args.get("key", "note"))
                 value = str(args.get("value", ""))
@@ -946,8 +953,16 @@ class SQLiteSyntheticStore:
                 )
 
             recipient = str(args.get("notify_recipient", ""))
-            cnt_row = self._conn.execute("SELECT COUNT(*) AS c FROM sent_emails").fetchone()
-            email_id = f"sent-{(int(cnt_row['c']) if cnt_row else 0) + 1:04d}"
+            seq_row = self._conn.execute(
+                "SELECT COALESCE(MAX(rowid), 0) AS max_id FROM sent_emails"
+            ).fetchone()
+            next_num = (int(seq_row["max_id"]) if seq_row else 0) + 1
+            while self._conn.execute(
+                "SELECT 1 FROM sent_emails WHERE email_id = ?",
+                (f"sent-{next_num:04d}",),
+            ).fetchone():
+                next_num += 1
+            email_id = f"sent-{next_num:04d}"
             self._conn.execute(
                 """
                 INSERT INTO sent_emails (

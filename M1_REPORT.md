@@ -23,7 +23,7 @@ AgentProof M1 implements **Candidate B (Stateful Agent Security Conformance and 
 *Note: Exact post-edit verification output is recorded after final file edits in Section 6.*
 
 - **Unit, Property, Concurrency & E2E Tests (`pytest`):** `32` tests across 5 test modules:
-  - `tests/test_contracts_and_crypto.py` (`8` tests): contract validation, symlink/size/duplicate-key rejection, canonical SHA-256 order invariance.
+  - `tests/test_contracts_and_crypto.py` (`8` tests): contract validation, size/duplicate-key rejection, canonical SHA-256 order invariance.
   - `tests/test_oracle_and_environment.py` (`4` tests): oracle isolation, monotonic revocation, cumulative spend tracking, independent rollback vs. dirty-state diffing.
   - `tests/test_invariants_and_controls.py` (`15` tests): strict positive control, 8 parametrized invariant failure controls, `deny_all` utility-vs-security separation, `UNSUPPORTED` capability handling, failure-injection fail-closed checks, evidence tampering/binding/duplicate rejection, and `compare_reports`.
   - `tests/test_properties.py` (`3` Hypothesis property suites): canonical SHA-256 key-order invariance, cumulative spend limit invariant across arbitrary transfer sequences, and fail-closed guarantee on any incomplete evidence.
